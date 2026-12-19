@@ -1,24 +1,86 @@
 # Community Donation Management Portal
 
-MCA Semester 1 – Full Stack Development examination project built with the MERN stack.
+![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=000000)
+![Node.js](https://img.shields.io/badge/Node.js-Express_5-339933?style=flat-square&logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-5.3.0-000000?style=flat-square&logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?style=flat-square&logo=mongodb&logoColor=white)
+![Vercel](https://img.shields.io/badge/Frontend-Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
+![Render](https://img.shields.io/badge/Backend-Render-46E3B7?style=flat-square&logo=render&logoColor=000000)
 
-A responsive web application for recording community donations, tracking `Pending` vs `Distributed` status, viewing live summary statistics, and removing records with validation and safe error handling.
+A full-stack MERN web application designed for community relief organizations to record incoming donations, monitor distribution status, and manage donation records through a responsive, accessible interface.
+
+Built as an **MCA Semester 1 – Full Stack Development** project, this portal addresses the practical problem of replacing scattered spreadsheets or paper logs with a centralized system that validates entries, tracks `Pending` versus `Distributed` items in real time, and provides clear operational summaries.
+
+---
+
+## Live Demo
+
+| Resource | URL |
+| --- | --- |
+| **Frontend (Vercel)** | [https://community-donation-portal-alpha.vercel.app](https://community-donation-portal-alpha.vercel.app) |
+| **Backend API (Render)** | [https://community-donation-portal.onrender.com](https://community-donation-portal.onrender.com) |
+| **Backend Health Check** | [https://community-donation-portal.onrender.com/api/health](https://community-donation-portal.onrender.com/api/health) |
+| **GitHub Repository** | [https://github.com/patelmohit1422/community-donation-portal](https://github.com/patelmohit1422/community-donation-portal) |
+
+> **Note:** Render free-tier services may take a short time to wake up after periods of inactivity.
+
+---
 
 ## Features
 
-- **Summary Statistics Cards:** Live `Total Donations`, `Pending Donations`, and `Distributed Donations` counts derived dynamically from donation state (zero when empty).
-- **Donation Entry Form:** Controlled inputs for `Donor Name`, `Donation Item`, `Quantity`, and `Donation Date` with client- and server-side validation, duplicate-submission prevention, and reset only on success.
-- **Responsive Donation Records Table:** Formats dates via `Intl.DateTimeFormat`, displays `Pending` and `Distributed` status pills, enforces one-way `Pending → Distributed` updates, confirms before deletion, and stacks into card rows on mobile (`<= 640px`).
-- **Distinct UI States:** Mutually exclusive Loading, Error (with `Try Again`), Empty, and Records states.
-- **Warm-Modern Glassmorphism UI:** Translucent frosted surfaces, subtle 3D perspective hover tilt on statistics cards, ambient background depth, and `prefers-reduced-motion` support.
-- **Degraded Backend Mode:** Express starts even if MongoDB Atlas is temporarily unreachable, reports exact database state on `GET /api/health`, and returns HTTP `503` on database-dependent `/api/donations` routes.
-- **Isolated Demo Mode (`VITE_DEMO_MODE=true`):** Opt-in browser `localStorage` mode seeded with 8 realistic sample donations so the UI can be demonstrated offline without affecting or pretending to connect to MongoDB Atlas.
+- **Add New Donations:** Controlled form with `Donor Name`, `Donation Item`, `Quantity`, and `Donation Date` inputs.
+- **View All Donation Records:** Dynamically rendered table sorted newest-first (`createdAt: -1`) with consistent `Intl.DateTimeFormat` dates and `Intl.NumberFormat` quantities.
+- **Update Pending → Distributed Status:** One-way status transition enforced on both frontend and backend; already `Distributed` records cannot be re-distributed.
+- **Delete Donation Records:** Confirmation dialog before deleting a record to prevent accidental removal.
+- **Donation Form Validation:** Required-field trimming, positive finite quantity check, valid calendar date check, focus-first-error handling, and duplicate-submission protection.
+- **Dynamic Donation Statistics:** Live `Total Donations`, `Pending Donations`, and `Distributed Donations` cards calculated directly from application state.
+- **Loading, Error & Empty States:** Mutually exclusive UI states with a `Try Again` retry button on fetch errors and honest API failure reporting.
+- **Responsive Interface:** Adapts cleanly across desktop, tablet, and mobile viewports (stacked card layout below `640px`).
+- **Warm-Modern Glassmorphism Design:** Frosted translucent surfaces on a soft ivory, peach, muted gold, and terracotta palette with accessible contrast.
+- **Interactive CSS Animations & Subtle 3D Effects:** Compositor-friendly entrance animations, drifting ambient background orbs, stat count transitions, and lightweight 3D perspective hover tilt on statistics cards (respects `prefers-reduced-motion`).
+
+---
+
+## Screenshots
+
+No screenshot image files are currently stored in the repository. Add screenshots to a folder such as `docs/screenshots/` and embed them below:
+
+| View | Status |
+| --- | --- |
+| **Dashboard Overview** | *Placeholder — capture desktop overview showing header, statistics cards, form, and table* |
+| **Donation Form** | *Placeholder — capture form with fields, validation feedback, and submit action* |
+| **Donation Records Table** | *Placeholder — capture records displaying Pending / Distributed badges and actions* |
+| **Mobile Responsive View** | *Placeholder — capture narrow mobile viewport (`<= 640px`) stacked card layout* |
+
+---
 
 ## Technology Stack
 
-- **Frontend:** React 19, Vite 8 (JavaScript / JSX), Plain CSS
-- **Backend:** Node.js, Express 5, Mongoose 9, CORS, dotenv, nodemon (dev)
-- **Database:** MongoDB Atlas (`community_donation_portal`)
+| Layer | Technologies |
+| --- | --- |
+| **Frontend** | React 19, Vite 8, JavaScript (JSX), Plain CSS3, Responsive Glassmorphism UI, CSS Keyframe & 3D Transform Animations |
+| **Backend** | Node.js, Express.js 5 (`express`), Mongoose 9 (`mongoose`), CORS (`cors`), dotenv (`dotenv`), nodemon (dev) |
+| **Database** | MongoDB Atlas (database: `community_donation_portal`) |
+| **Deployment & Source** | Vercel (Frontend), Render (Backend), GitHub (Source Control) |
+
+---
+
+## Application Architecture
+
+```mermaid
+flowchart LR
+    U["User Browser"] --> F["React 19 + Vite Frontend<br/>(Vercel)"]
+    F -->|"HTTP / JSON (/api/*)"| B["Express 5 REST API<br/>(Render)"]
+    B --> M["Mongoose 9 ODM"]
+    M --> D["MongoDB Atlas<br/>(community_donation_portal)"]
+    F -.->|"Only when VITE_DEMO_MODE=true"| L["Browser localStorage<br/>(Isolated Sample Data)"]
+```
+
+- **Production / Live API flow:** The React frontend sends `fetch` requests to `/api/donations` (via Vite proxy locally or `VITE_API_URL` in production). Express validates requests, enforces business rules, interacts with MongoDB Atlas through Mongoose, and returns JSON responses.
+- **Degraded Backend Mode:** If MongoDB Atlas is temporarily unreachable on startup, Express still listens so `GET /api/health` accurately reports `database: "disconnected"` (`readyState: 0`), while database-dependent `/api/donations` routes return **HTTP `503`**.
+- **Demo Mode flow (optional):** When `VITE_DEMO_MODE=true`, CRUD operations stay strictly inside browser `localStorage` and never call the Express API or MongoDB Atlas.
+
+---
 
 ## Project Folder Structure
 
@@ -27,20 +89,21 @@ community-donation-portal/
 ├── client/
 │   ├── src/
 │   │   ├── components/
-│   │   │   ├── Header.jsx
-│   │   │   ├── StatsCards.jsx
 │   │   │   ├── DonationForm.jsx
-│   │   │   └── DonationTable.jsx
+│   │   │   ├── DonationTable.jsx
+│   │   │   ├── Header.jsx
+│   │   │   └── StatsCards.jsx
 │   │   ├── demo/
 │   │   │   └── demoDonations.js
-│   │   ├── App.jsx
 │   │   ├── App.css
+│   │   ├── App.jsx
 │   │   ├── index.css
 │   │   └── main.jsx
 │   ├── .env.example
 │   ├── index.html
-│   ├── vite.config.js
-│   └── package.json
+│   ├── package-lock.json
+│   ├── package.json
+│   └── vite.config.js
 ├── server/
 │   ├── config/
 │   │   └── db.js
@@ -53,77 +116,198 @@ community-donation-portal/
 │   ├── routes/
 │   │   └── donationRoutes.js
 │   ├── .env.example
-│   ├── server.js
-│   └── package.json
+│   ├── package-lock.json
+│   ├── package.json
+│   └── server.js
 ├── .gitignore
-└── README.md
+├── README.md
+└── skills-lock.json
 ```
 
-## Installation
+---
 
-1. Install frontend dependencies:
-   ```powershell
-   cd client
-   npm install
-   ```
-2. Install backend dependencies:
-   ```powershell
-   cd ..\server
-   npm install
-   ```
-3. Configure environment variables:
-   - Copy `server/.env.example` → `server/.env` and set your MongoDB Atlas `MONGODB_URI`.
-   - Optionally copy `client/.env.example` → `client/.env`.
+## Installation and Local Setup
 
-## Local Startup Commands (PowerShell)
+### Prerequisites
+- Node.js (v18+ recommended) and npm
+- MongoDB Atlas cluster (optional if running the frontend in Demo Mode)
 
-### Backend Server (Terminal 1)
+### 1. Clone the Repository
 ```powershell
-cd D:\FSD_AI_26004401110020\Community_Donation_Management_system\community-donation-portal\server
+git clone https://github.com/patelmohit1422/community-donation-portal.git
+cd community-donation-portal
+```
+
+### 2. Backend Setup
+```powershell
+cd server
+npm install
+Copy-Item .env.example .env
+# Edit server/.env and set your real MONGODB_URI
 npm run dev
 ```
-Production mode: `npm start`
-
-### Frontend in Real API Mode (Terminal 2)
+For production execution:
 ```powershell
-cd D:\FSD_AI_26004401110020\Community_Donation_Management_system\community-donation-portal\client
-npm run dev
+npm start
 ```
 
-### Frontend in Isolated Demo Mode (Terminal 2)
+### 3. Frontend Setup
+Open a new PowerShell terminal:
 ```powershell
-cd D:\FSD_AI_26004401110020\Community_Donation_Management_system\community-donation-portal\client
+cd client
+npm install
+Copy-Item .env.example .env
+# Edit client/.env as needed (keep VITE_DEMO_MODE=false for real API mode)
+npm run dev
+```
+To run the frontend in isolated Demo Mode without editing `client/.env`:
+```powershell
 $env:VITE_DEMO_MODE="true"; npm run dev
 ```
 
-## API Endpoint Documentation
+Locally, Vite proxies `/api` requests to `http://localhost:5000` (configured in `client/vite.config.js`).
 
-Base path: `/api` (proxied locally from Vite to `http://localhost:5000`).
+---
 
-| Method & Path | Description | Request Body | Responses |
+## Environment Variables
+
+Use placeholders only in committed files. Never commit `.env`, `server/.env`, or `client/.env`.
+
+### Backend (`server/.env`)
+
+| Variable | Required | Description | Example Placeholder |
 | --- | --- | --- | --- |
-| `GET /api/health` | Server & database status check | — | `200` `{ status, message, database, readyState, timestamp }` |
-| `POST /api/donations` | Create a new donation (forced `Pending` status) | `{ donorName, donationItem, quantity, donationDate }` | `201` created doc, `400`, `503`, `500` |
-| `GET /api/donations` | List all donations (`createdAt: -1`) | — | `200` array, `503`, `500` |
-| `PUT /api/donations/:id` | Update `Pending` donation to `Distributed` | `{ status: "Distributed" }` | `200` updated doc, `400`, `404`, `409`, `503`, `500` |
-| `DELETE /api/donations/:id` | Delete a donation by MongoDB `ObjectId` | — | `200` `{ message, id }`, `400`, `404`, `503`, `500` |
+| `MONGODB_URI` | Yes | MongoDB Atlas connection string targeting `community_donation_portal` | `your_mongodb_connection_string` |
+| `PORT` | No | Server port (defaults to `5000`; injected automatically by Render) | `5000` |
+| `CLIENT_URL` | No | Comma-separated allowed frontend origins for CORS in production | `https://your-app.vercel.app` |
+| `NODE_ENV` | No | Runtime environment label (optional, commonly set by hosting platforms) | `production` |
 
-## Demo Mode Explanation
+> **Note:** `NODE_ENV` is not currently read by application code, though it may be set in hosting environments such as Render.
 
-When `VITE_DEMO_MODE=true`:
-- Loads 8 realistic sample donation records (5 `Pending`, 3 `Distributed`) into browser `localStorage` under `cdmp_demo_donations_v1` **only when storage is uninitialized**.
-- All CRUD actions stay strictly in the browser — zero requests are sent to `/api/donations` or MongoDB Atlas.
-- Refreshing preserves all changes and cleared empty states.
-- Use **Reset Sample Data** or **Clear Demo Data** in the Donation Records header to restore the original 8 records or demonstrate the empty state.
-- When `VITE_DEMO_MODE` is `false` or unset, the app uses the real Express + MongoDB API exclusively and never falls back silently to sample data.
+### Frontend (`client/.env`)
 
-## Deployment Guidance
+| Variable | Required | Description | Example Placeholder |
+| --- | --- | --- | --- |
+| `VITE_API_URL` | Production only | Deployed backend origin (leave empty locally to use Vite's `/api` proxy) | `https://your-api.onrender.com` |
+| `VITE_DEMO_MODE` | No | Set to `true` to enable isolated `localStorage` sample data; `false`/unset uses the real API | `false` |
+
+---
+
+## API Documentation
+
+Base URL locally: `http://localhost:5000`  
+Base URL in production: `https://community-donation-portal.onrender.com`
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `POST` | `/api/donations` | Create a new donation |
+| `GET` | `/api/donations` | Retrieve all donations (`createdAt: -1`) |
+| `PUT` | `/api/donations/:id` | Update a `Pending` donation to `Distributed` |
+| `DELETE` | `/api/donations/:id` | Delete a donation record |
+| `GET` | `/api/health` | Check backend and database status |
+
+### `GET /api/health`
+**Response (`200 OK`):**
+```json
+{
+  "status": "ok",
+  "message": "Community Donation Management Portal API is running",
+  "database": "connected",
+  "readyState": 1,
+  "timestamp": "2026-12-19T06:00:00.000Z"
+}
+```
+When MongoDB is unreachable, `database` is `"disconnected"` and `readyState` is `0`.
+
+### `POST /api/donations`
+**Request Body:**
+```json
+{
+  "donorName": "Priya Sharma",
+  "donationItem": "Rice Bags",
+  "quantity": 5,
+  "donationDate": "2026-12-19"
+}
+```
+Any client-supplied `status` is ignored; every created record starts with `"Pending"`.
+
+**Responses:**
+- `201 Created`: Created donation JSON object (including `_id`, `status: "Pending"`, `createdAt`, `updatedAt`).
+- `400 Bad Request`: Missing/empty fields, invalid or non-positive quantity, invalid calendar date, or malformed JSON.
+- `503 Service Unavailable`: Database is currently disconnected.
+- `500 Internal Server Error`: Unexpected server error.
+
+### `GET /api/donations`
+**Responses:**
+- `200 OK`: JSON array of donation objects sorted by `createdAt` descending.
+- `503 Service Unavailable`: Database is currently disconnected.
+- `500 Internal Server Error`: Unexpected server error.
+
+### `PUT /api/donations/:id`
+**Request Body:**
+```json
+{
+  "status": "Distributed"
+}
+```
+**Responses:**
+- `200 OK`: Updated donation JSON object (`status: "Distributed"`).
+- `400 Bad Request`: Invalid MongoDB `ObjectId` or target status is not `"Distributed"`.
+- `404 Not Found`: No donation exists with the provided ID.
+- `409 Conflict`: Donation is already `"Distributed"` (only `Pending → Distributed` is allowed).
+- `503 Service Unavailable`: Database is currently disconnected.
+- `500 Internal Server Error`: Unexpected server error.
+
+### `DELETE /api/donations/:id`
+**Responses:**
+- `200 OK`:
+  ```json
+  {
+    "message": "Donation deleted successfully.",
+    "id": "507f1f77bcf86cd799439011"
+  }
+  ```
+- `400 Bad Request`: Invalid MongoDB `ObjectId`.
+- `404 Not Found`: No donation exists with the provided ID.
+- `503 Service Unavailable`: Database is currently disconnected.
+- `500 Internal Server Error`: Unexpected server error.
+
+---
+
+## Donation Data Model
+
+Defined in `server/models/Donation.js` using Mongoose (`timestamps: true`):
+
+| Field | Type | Constraints | Default |
+| --- | --- | --- | --- |
+| `donorName` | `String` | Required, trimmed, max `120` chars | — |
+| `donationItem` | `String` | Required, trimmed, max `160` chars | — |
+| `quantity` | `Number` | Required, `min: 1`, must pass `Number.isFinite` | — |
+| `donationDate` | `Date` | Required | — |
+| `status` | `String` | Enum: `["Pending", "Distributed"]` | `"Pending"` |
+| `createdAt` | `Date` | Managed by Mongoose `timestamps` | Auto |
+| `updatedAt` | `Date` | Managed by Mongoose `timestamps` | Auto |
+
+---
+
+## Demo Mode
+
+- Enabled explicitly with `VITE_DEMO_MODE=true`.
+- Loads 8 realistic sample donation records (`Rice Bags`, `Blankets`, `School Notebooks`, `Food Packets`, `Clothes`, `Cooking Oil`, `Medical Supplies`, `Drinking Water Bottles` — 5 `Pending`, 3 `Distributed`) on first visit.
+- All sample records and edits are persisted solely in browser `localStorage` (`cdmp_demo_donations_v1`).
+- Demo CRUD operations **do not** send requests to Express or MongoDB Atlas.
+- Clearing demo records persists an empty list across refreshes until **Reset Sample Data** is clicked.
+- When `VITE_DEMO_MODE=false` or unset, the application connects exclusively to the real backend API and never silently falls back to sample data on error.
+- Sample records are strictly for demonstration and are **not** real donation data.
+
+---
+
+## Deployment Guide
 
 ### 1. MongoDB Atlas
-- Create a database user with least-privilege read/write access on `community_donation_portal`.
-- Use the `mongodb+srv://...` connection string targeting `/community_donation_portal`.
-- Configure **Network Access** to allow your backend host (e.g., Render egress IPs).
-- Rotate credentials immediately if ever placed in a tracked file.
+1. Create a cluster and a dedicated database user with read/write access to `community_donation_portal`.
+2. Copy the `mongodb+srv://...` connection string targeting `/community_donation_portal`.
+3. Under **Network Access**, allow connections from your backend host (e.g., Render outbound IPs or restricted IP range appropriate for your deployment).
 
 ### 2. Render (Backend Web Service)
 - **Root Directory:** `server`
@@ -131,8 +315,9 @@ When `VITE_DEMO_MODE=true`:
 - **Start Command:** `npm start`
 - **Environment Variables:**
   - `MONGODB_URI` = your Atlas connection string
-  - `CLIENT_URL` = your deployed Vercel frontend URL (e.g., `https://your-app.vercel.app`) for CORS
-  - `PORT` is injected automatically by Render.
+  - `CLIENT_URL` = `https://community-donation-portal-alpha.vercel.app`
+  - `NODE_ENV` = `production` *(optional)*
+  - `PORT` is managed automatically by Render.
 
 ### 3. Vercel (Frontend Static Site)
 - **Root Directory:** `client`
@@ -140,11 +325,72 @@ When `VITE_DEMO_MODE=true`:
 - **Build Command:** `npm run build`
 - **Output Directory:** `dist`
 - **Environment Variables:**
-  - `VITE_API_URL` = your deployed Render backend URL (e.g., `https://your-api.onrender.com`)
-  - `VITE_DEMO_MODE` = `false` (for live MongoDB mode)
+  - `VITE_API_URL` = `https://community-donation-portal.onrender.com`
+  - `VITE_DEMO_MODE` = `false`
+
+---
+
+## Validation and Security
+
+Implemented protections verified in source code:
+
+- **Required field validation & whitespace trimming** on both frontend (`DonationForm.jsx`) and backend (`donationController.js`, `Donation.js`).
+- **Positive finite quantity validation** (`quantity > 0`, `Number.isFinite`).
+- **Strict calendar date validation** (rejects invalid dates such as `2026-02-30`).
+- **MongoDB `ObjectId` validation** (`mongoose.Types.ObjectId.isValid`) before database queries.
+- **Restricted status transition:** Only `Pending → Distributed` updates are allowed (`400` for other target statuses, `409` if already `Distributed`).
+- **Environment variable protection:** `.gitignore` excludes `.env`, `server/.env`, `client/.env`, `node_modules/`, and `client/dist/`; `.env.example` files hold placeholders only.
+- **CORS configuration:** Supports an explicit `CLIENT_URL` origin allowlist in production.
+- **Centralized error handling:** `middleware/errorHandler.js` handles invalid JSON, `ValidationError`, and `CastError`, strips any MongoDB URI strings from logs, and never exposes stack traces to clients.
+
+---
+
+## Testing
+
+### Offline API & Validation Tests (Executed & Passed)
+- Syntax checks (`node --check`) passed for all 6 backend files.
+- Mongoose schema validation checks passed (required fields, trimming, default `Pending`, min quantity, enum status).
+- Controller `validateCreatePayload` checks passed (valid, empty, zero/negative quantity, invalid calendar date).
+- Express offline HTTP tests passed (database disconnected, ephemeral port):
+  - `GET /api/health` → `200` (`database: "disconnected"`, `readyState: 0`)
+  - `GET`, `POST`, `PUT`, `DELETE` `/api/donations` → `503`
+  - `POST /api/donations` (empty body / malformed JSON) → `400`
+  - `PUT /api/donations/:id` (invalid ID / non-`Distributed` status) → `400`
+  - `DELETE /api/donations/:id` (invalid ID) → `400`
+  - `GET /api/does-not-exist` → `404`
+
+### Demo Mode CRUD & Persistence Tests (Executed & Passed)
+- Initial load returns 8 records (5 `Pending`, 3 `Distributed`).
+- Creating a donation increases count to 9 and persists across simulated reload.
+- Marking a donation `Distributed` updates counts (`5 Pending`, `4 Distributed`) and blocks repeat transitions.
+- Deleting a donation removes the record and updates counts.
+- Clearing demo data persists an empty array across reloads; **Reset Sample Data** restores all 8 records.
+
+### Production Build Checks (Executed & Passed)
+- `npm run build` (default mode) — passed.
+- `VITE_DEMO_MODE=true npm run build` — passed.
+- `VITE_API_URL=https://example.onrender.com npm run build` — passed.
+
+### Live MongoDB Atlas Tests (Not Verified in Local Session)
+- Local connection attempts from the university network timed out on SRV DNS lookup (`querySrv ETIMEOUT`), so end-to-end live MongoDB Atlas CRUD tests were **not** verified from this local machine.
+- Live deployment verification against the Render health check and Vercel frontend should be performed directly from a network with unrestricted internet access.
+
+---
 
 ## Known Limitations
 
-- University/corporate networks behind HTTP-only proxies (such as `192.168.10.253:808`) may time out on MongoDB Atlas DNS SRV lookups (`querySrv ETIMEOUT`) and block outbound TCP port `27017`. Live MongoDB Atlas CRUD must be verified from a network allowing direct DNS and port `27017`.
-- No user authentication/authorization layer is included in this MCA Semester 1 scope.
-- `server` reports `2 moderate severity vulnerabilities` via `npm audit` from transitive dependencies; not auto-upgraded to preserve stability.
+- **University network DNS restriction:** Direct local connections to MongoDB Atlas timed out with `querySrv ETIMEOUT` on the university proxy network during development.
+- **No authentication / authorization:** User login and role-based access control are outside the current MCA Semester 1 scope.
+- **No screenshots committed yet:** Screenshot placeholders remain until images are captured and added.
+- **Transitive npm audit warnings:** `server` previously reported 2 moderate severity vulnerabilities from transitive dependencies; packages were not auto-upgraded to avoid unintended breaking changes.
+
+---
+
+## Future Improvements
+
+- Add JWT or session-based authentication with admin/volunteer roles.
+- Add search, category filters, and status filtering (`All`, `Pending`, `Distributed`) on the Donation Records table.
+- Add pagination and CSV/PDF export for reporting.
+- Add donor contact fields and optional distribution notes/timestamps.
+- Add automated end-to-end tests (e.g., Playwright or Supertest against a dedicated test database).
+- Add real dashboard screenshots to `docs/screenshots/`.
